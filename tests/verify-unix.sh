@@ -20,6 +20,7 @@ zsh -n "$HOME/.config/sh/zshrc"
 bash -n "$HOME/.config/sh/bashrc"
 bash -n "$HOME/.config/sh/shared.sh"
 bash -n "$HOME/.local/bin/rmrf"
+zsh -n "$HOME/.local/bin/update-completions"
 zsh -i -c 'type mkcd gc >/dev/null' </dev/null
 bash -i -c 'type mkcd gc >/dev/null' </dev/null
 mkdir -p "$HOME/rmrf-target/nested"

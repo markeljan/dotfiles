@@ -7,7 +7,20 @@ SAVEHIST=50000
 setopt share_history hist_ignore_all_dups hist_ignore_space interactive_comments
 bindkey -e
 
+# Completions: one compinit, after every fpath entry. Generated files for
+# CLIs without their own (bun, docker, kubectl, ...) come from
+# `update-completions`. A second compinit later in ~/.zshrc would drop any
+# completion registered in between, so installers' compinit lines go.
+typeset -U fpath
+fpath=("${XDG_CONFIG_HOME:-$HOME/.config}/sh/completions/zsh" $fpath)
 autoload -Uz compinit && compinit -u
+# CLIs that only ship bash-style completion.
+if command -v aws_completer >/dev/null; then
+  autoload -Uz bashcompinit && bashcompinit
+  complete -C aws_completer aws
+fi
+[ -r "${HOMEBREW_PREFIX:-/opt/homebrew}/share/google-cloud-sdk/completion.zsh.inc" ] &&
+  . "${HOMEBREW_PREFIX:-/opt/homebrew}/share/google-cloud-sdk/completion.zsh.inc"
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
 

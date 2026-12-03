@@ -34,6 +34,7 @@ No custom font is installed; terminals and editors use their defaults, so keep t
 - `~/.hushlogin` (empty; suppresses login banners in terminal sessions)
 - `~/.ssh/authorized_keys`
 - `~/.local/bin/rmrf`
+- `~/.local/bin/update-completions` (generates zsh completion files into `~/.config/sh/completions/zsh`)
 - `~/.config/ghostty/config` on macOS only
 - `~/.config/ghostty/backgrounds/tahoe-day.jpg` on macOS only
 - `~/.config/cmux/cmux.json` on macOS only

@@ -270,6 +270,7 @@ This repo stays intentionally small:
 - `~/.hushlogin` (empty; suppresses login banners in terminal sessions)
 - `~/.ssh/authorized_keys`
 - `~/.local/bin/rmrf`
+- `~/.local/bin/update-completions`
 - `~/.config/ghostty/config` (macOS only)
 - `~/.config/ghostty/backgrounds/tahoe-day.jpg` (macOS only)
 - `~/.config/cmux/cmux.json` (macOS only; includes custom shortcuts)
@@ -307,7 +308,7 @@ The shell layer is intentionally plain zsh, close to stock:
 - shared PATH entries for `~/.local/bin` and `~/.bun/bin`
 - optional `brew shellenv`
 - optional `fnm` initialization with Node.js LTS via `fnm`
-- stock `compinit` completion, shared history, and emacs key bindings in zsh
+- stock `compinit` completion (run once, after `~/.config/sh/completions/zsh` is on `fpath`; `aws` and `gcloud` bash completion when installed), shared history, and emacs key bindings in zsh
 - optional `fzf` key bindings, `zsh-autosuggestions`, and `zsh-syntax-highlighting`
 - optional `zoxide` and `starship` initialization (`z` stays available without overriding `cd`)
 - shared functions: `mkcd`, `gc`; `rmrf` is a script in `~/.local/bin`
@@ -319,6 +320,8 @@ The shell layer is intentionally plain zsh, close to stock:
 - `procs` default: `procs --pager disable --sorta mem`
 - pnpm shortcuts: `pi`, `px`, `prd`, `prb`, `prs`, `prt`, `prl`, `prf`, `prc`
 - Claude/Codex shortcuts: `dclaude`, `dcodex`
+
+`update-completions` writes zsh completion files for installed CLIs that ship a generator but no completion file (`bun`, `docker`, `kubectl`, `pnpm`, `deno`, `rustup`, `cargo`, `forge`, `cast`, `anvil`, `codex`) into `~/.config/sh/completions/zsh`, copies in `~/.grok/completions/zsh/_grok`, and clears `~/.zcompdump`. Run it again after installing or upgrading one of them. Keep `compinit` out of `~/.zshrc`: a second `compinit` drops completions registered before it.
 
 `rmrf` stages removal by renaming the target to a hidden sibling and deleting it in the background. It refuses empty paths, `.`, `..`, `/`, and the resolved home directory, and it does not follow the final symlink component when removing a link. If the target cannot be renamed, it falls back to a plain `rm -rf`.
 

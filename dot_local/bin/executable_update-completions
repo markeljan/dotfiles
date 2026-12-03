@@ -1,0 +1,55 @@
+#!/usr/bin/env zsh
+# Regenerate zsh completion files for installed CLIs that ship a generator
+# but no completion file of their own. Files land in
+# ~/.config/sh/completions/zsh, which ~/.config/sh/zshrc puts on fpath before
+# its single compinit. Run again after installing or upgrading one of them.
+emulate -L zsh
+setopt no_unset
+
+dir="${XDG_CONFIG_HOME:-$HOME/.config}/sh/completions/zsh"
+mkdir -p "$dir"
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+
+# install NAME CMD...: run the generator, keep its output only if it is a
+# real completion file (first line `#compdef`). A tool that is not installed
+# loses its old file.
+install() {
+  local name=$1 out="$dir/_$1"
+  shift
+  if ! (( $+commands[$name] )); then
+    [[ -e $out || -L $out ]] && rm -f "$out" && print "removed _$name (not installed)"
+    return 0
+  fi
+  if "$@" >"$tmp" 2>/dev/null && [[ "$(head -n 1 "$tmp")" == '#compdef'* ]]; then
+    cat "$tmp" >"$out"
+    print "ok      _$name"
+  else
+    print -u2 "failed  _$name ($*)"
+  fi
+}
+
+# bun's script registers itself with `compdef` at the end, so as an autoloaded
+# file the first Tab would only register it. Call it when autoloaded.
+bun_completion() {
+  SHELL=zsh bun completions || return
+  print 'if [ "$funcstack[1]" = "_bun" ]; then _bun "$@"; fi'
+}
+
+install bun     bun_completion
+install docker  docker completion zsh
+install kubectl kubectl completion zsh
+install pnpm    pnpm completion zsh
+install deno    deno completions zsh
+install rustup  rustup completions zsh rustup
+install cargo   rustup completions zsh cargo
+install forge   forge completions zsh
+install cast    cast completions zsh
+install anvil   anvil completions zsh
+install codex   codex completion zsh
+# Installers that write their own file outside fpath: copy it in.
+install grok    cat "$HOME/.grok/completions/zsh/_grok"
+
+# Make the next shell rebuild its completion cache.
+rm -f "${ZDOTDIR:-$HOME}/.zcompdump" "${ZDOTDIR:-$HOME}/.zcompdump.zwc"
+print "done: open a new shell"
